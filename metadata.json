@@ -1,6 +1,6 @@
 {
   "name": "HF Propagation",
-  "description": "Live HF radio propagation dashboard for radio amateurs: band conditions with a 24-hour outlook and best operating windows, local MUF (ionosonde calibrated), absorption, noise floor, sun and grey line, SFI, SSN, Kp, A, X-ray, solar wind and NOAA space weather scales. Shows CW contests with their exchange and the bands that should be open. Data from N0NBH/HamQSL, NOAA SWPC, KC2G and WA7BNM.",
+  "description": "Live HF radio propagation dashboard for radio amateurs: band conditions with a 24-hour outlook and best operating windows, local MUF (ionosonde calibrated), absorption, noise floor, sun and grey line, SFI, SSN, Kp, A, X-ray, solar wind and NOAA space weather scales. Shows CW contests with their exchange and the best band hour by hour. Data from N0NBH/HamQSL, NOAA SWPC and KC2G. Optional, only when you turn them on or enter a callsign in the settings: WA7BNM Contest Calendar, HamDB and PSK Reporter.",
   "uuid": "hf-propagation@mashu.github.io",
   "shell-version": [
     "46",
@@ -10,8 +10,8 @@
     "50",
     "51"
   ],
-  "version": 3,
-  "version-name": "2.1",
+  "version": 4,
+  "version-name": "2.2",
   "url": "https://github.com/mashu/hf-propagation",
   "settings-schema": "org.gnome.shell.extensions.hf-propagation"
 }

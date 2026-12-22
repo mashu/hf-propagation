@@ -97,7 +97,13 @@
     <key name="show-contests" type="b">
       <default>true</default>
       <summary>Show CW contests in the dashboard</summary>
-      <description>Adds the contests page and downloads the WA7BNM contest calendar.</description>
+      <description>Adds the contests page and the contest bar.</description>
+    </key>
+
+    <key name="use-contest-calendar" type="b">
+      <default>false</default>
+      <summary>Load the WA7BNM Contest Calendar</summary>
+      <description>Loads the public iCalendar feed every two days, for the personal use of this user.</description>
     </key>
 
     <key name="station-callsign" type="s">

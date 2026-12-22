@@ -4,8 +4,6 @@
 // Tests for the contest agenda. Run from the repository with:
 //
 //   gjs -m tests/contests.js
-//
-// The calendar texts are rows that WA7BNM published in 2026.
 
 import System from 'system';
 
@@ -54,43 +52,6 @@ equal('Year change', planned('cq160', '2026-12-20', '2027-02-05').length, 1);
 equal('Session in progress', planned('cwt', '2026-07-22T13:30Z', '2026-07-22T14:00Z').length, 1);
 equal('Session just ended', planned('cwt', '2026-07-22T14:00Z', '2026-07-22T15:00Z').length, 0);
 
-/* Calendar times */
-
-const times = (text, near) => spans(Contests.parseTimes(text, at(near)));
-equal('Time range', times('1930Z-2030Z, Jul 21', '2026-07-20'), ['2026-07-21T19:30Z 2026-07-21T20:30Z']);
-equal('Past midnight', times('2300Z-0100Z, Jul 21', '2026-07-20'), ['2026-07-21T23:00Z 2026-07-22T01:00Z']);
-equal('Two days', times('0000Z, Nov 28 to 2359Z, Nov 29', '2026-11-27'), ['2026-11-28T00:00Z 2026-11-30T00:00Z']);
-equal('Missing comma', times('0600Z Aug 29 to 0559Z, Aug 30', '2026-08-27'), ['2026-08-29T06:00Z 2026-08-30T05:59Z']);
-equal('Shared date', times('0900Z-1200Z and 1300Z-1600Z, Jul 19', '2026-07-19'),
-    ['2026-07-19T09:00Z 2026-07-19T12:00Z', '2026-07-19T13:00Z 2026-07-19T16:00Z']);
-equal('CW part only', times('1800Z-1900Z, Dec 3 (CW) and 1900Z-2000Z, Dec 3 (SSB) and 2000Z-2100Z, Dec 3 (FM)', '2026-12-01'),
-    ['2026-12-03T18:00Z 2026-12-03T19:00Z']);
-equal('CW noted before the date', times('0800Z-0829Z (CW), Aug 11 and 0830Z-0859Z (SSB), Aug 11', '2026-08-09'),
-    ['2026-08-11T08:00Z 2026-08-11T08:29Z']);
-equal('Band per part', Contests.parseTimes('1300-1500Z, Nov 15 (40m) and 1500-1700Z, Nov 15 (80m)', at('2026-11-14')).map(t => t.bands),
-    [['40'], ['80']]);
-equal('January in a December calendar', times('1800Z-2359Z, Jan 2', '2026-12-28'), ['2027-01-02T18:00Z 2027-01-03T00:00Z']);
-equal('Across New Year', times('1500Z, Dec 31 to 1500Z, Jan 1', '2026-12-28'), ['2026-12-31T15:00Z 2027-01-01T15:00Z']);
-equal('December in a January calendar', times('1500Z-1600Z, Dec 31', '2027-01-01'), ['2026-12-31T15:00Z 2026-12-31T16:00Z']);
-equal('Typo in the calendar', times('1400Z, Nov 1 to 0800Z, Nov 2 and 1400Z, Mar 3 to 0800Z, Nov 4', '2026-10-31'),
-    ['2026-11-01T14:00Z 2026-11-02T08:00Z']);
-equal('No time', times('sometime this week maybe', '2026-07-30'), []);
-
-/* Calendar bands and exchanges */
-
-equal('All bands', Contests.parseBands('160, 80, 40, 20, 15, 10m'), ['160', '80', '40', '20', '15', '10']);
-equal('One band', Contests.parseBands('160m Only'), ['160']);
-equal('Except', Contests.parseBands('All, except 60, 30, 17, 12m'), ['160', '80', '40', '20', '15', '10']);
-equal('VHF', [Contests.parseBands('2m Only'), Contests.parseBands('2.3 GHz and Up'), Contests.parseBands('50-1296 MHz')], [null, null, null]);
-equal('Unknown bands', [Contests.parseBands('(see rules)'), Contests.parseBands('')], [[], []]);
-
-equal('Serial', Contests.exchangeTemplate('RST + Serial No.'), '{rst} {serial}');
-equal('Grid', Contests.exchangeTemplate('RS(T) + 4-character grid square'), '{rst} {grid}');
-equal('First licensed is not RST', Contests.exchangeTemplate('RS(T) + 2-digit year first licensed'), '{rst} {licensed}');
-equal('One group only', Contests.exchangeTemplate('NA: Name + 2-digit year first licensed + (state/province/XE area/DX)'), null);
-equal('Unknown part', Contests.exchangeTemplate('RST + (state/province/country) + (NAQCC No./power)'), null);
-equal('No exchange', Contests.exchangeTemplate(''), null);
-
 /* Exchanges */
 
 equal('Prefixes', ['SO1ABC', '9A1AA', 'K1ABC', 'E77XX', 'S51AB', '4X1AB', 'sp5abc/p', ''].map(Contests.callPrefix),
@@ -116,28 +77,41 @@ equal('Nothing set', [contest('cqww'), contest('cwt'), contest('mwc')].map(c => 
     ['599 [CQ ZONE]', '[NAME] [PREFIX]', '599 001']);
 equal('Every template is known', CONTESTS.filter(c => /undefined|\{/.test(Contests.exchangeFor(c, polish))).map(c => c.id), []);
 
-/* Calendar sessions */
+/* Calendar */
 
-const calendar = Contests.parseCalendar({
-    generatedAt: '2026-12-21T15:38:14.995Z',
-    items: [
-        {name: 'CWops Test (CWT)', time: '1300Z-1400Z, Dec 23', bands: '160, 80, 40, 20, 15, 10m', exchange: 'Member: Name + Member No./"CWA"', cw: true, rules: 'https://cwops.org/cwops-tests/'},
-        {name: 'CWops Test (CWT)', time: '1900Z-2030Z, Dec 23', bands: '80, 40m', exchange: '', cw: true},
-        {name: 'North American Sprint, CW', time: '0000Z-0359Z, Dec 24', bands: '80, 40, 20m', exchange: 'Serial No. + Name + QTH', cw: true, rules: 'javascript:alert(1)'},
-        {name: 'German Telegraphy Contest', time: '1400Z-1700Z, Dec 24', bands: '80, 40m', exchange: 'DL: RST + LDK', cw: true},
-        {name: 'UBA ON Contest, 2m', time: '0600Z-0900Z, Dec 24', bands: '2m Only', exchange: 'ON: RST + Serial No. + ON Section', cw: true},
-        {name: 'Some RTTY Contest', time: '0600Z-0900Z, Dec 24', bands: '80m Only', cw: false},
-        {name: 'No time'}, null,
-    ],
-});
+const event = (name, start, end, more = '') => ['BEGIN:VEVENT', `DTSTART:${start}`, `DTEND:${end}`,
+    'DESCRIPTION:<a href="http://www.contestcalendar.com/contestdetails.php?ref=1">In\r\n fo</a>',
+    `SUMMARY:${name}`, ...more ? [more] : [], 'END:VEVENT'].join('\r\n');
+const feed = events => `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${events.join('\r\n')}\r\nEND:VCALENDAR\r\n`;
+const parse = events => Contests.parseCalendar(feed(events), at('2026-12-23T12:40Z'), at('2027-02-20T00:00Z'));
+const events = [
+    event('CWops Test (CWT)', '20261216T130000Z', '20261216T140000Z'),
+    event('A1Club AWT', '20261223T114500Z', '20261223T130000Z'),
+    event('CWops Test (CWT)', '20261223T130000Z', '20261223T140000Z'),
+    event('CWops Test (CWT)', '20261223T190000Z', '20261223T203000Z'),
+    event('North American Sprint\\, CW', '20261224T000000Z', '20261224T035900Z'),
+    event('German Teleg\r\n raphy Contest', '20261224T140000Z', '20261224T170000Z'),
+    event('AGCW VHF/UHF Contest', '20261224T140000Z', '20261224T170000Z'),
+    event('Some RTTY Contest', '20261224T060000Z', '20261224T090000Z'),
+    event('Cancelled CW Contest', '20261224T060000Z', '20261224T090000Z', 'STATUS:CANCELLED'),
+    event('Far away CW Contest', '20270324T060000Z', '20270324T090000Z'),
+    event('CW Day', '20261226', '20261227').replace('DTSTART:', 'DTSTART;VALUE=DATE:').replace('DTEND:', 'DTEND;VALUE=DATE:'),
+    event('No CW time', 'soon', 'later'),
+];
+const calendar = parse(events);
 const sessions = Contests.calendarSessions(calendar);
-equal('Known contests keep their entry', sessions.map(s => s.contest.id), [
-    'cwt', 'cwt', 'calendar-north american sprint cw', 'calendar-german telegraphy contest']);
-equal('Similar names are other contests', sessions.slice(2).map(s => Contests.exchangeFor(s.contest, polish)), ['001 JAN POL', null]);
-equal('Only web links', sessions[2].contest.rules, null);
+equal('Only what is ahead, without other modes and VHF', sessions.map(s => s.contest.id), ['awt', 'cwt', 'cwt',
+    'calendar-north american sprint cw', 'calendar-german telegraphy contest', 'calendar-cw day']);
+equal('Names', sessions.slice(3).map(s => s.contest.name), ['North American Sprint, CW', 'German Telegraphy Contest', 'CW Day']);
+equal('Calendar times', spans(sessions.slice(4)), ['2026-12-24T14:00Z 2026-12-24T17:00Z', '2026-12-26T00:00Z 2026-12-27T00:00Z']);
+equal('Similar names are other contests', Contests.exchangeFor(sessions[3].contest, polish), null);
+equal('Link', sessions[3].contest.calendarUri, 'https://www.contestcalendar.com/contestdetails.php?ref=1');
+equal('No other links', parse([event('CW 1', '20261224T060000Z', '20261224T090000Z')
+    .replace('http://www.contestcalendar.com', 'http://example.com')]).items[0].uri, null);
+equal('Empty calendar', parse([]), {items: []});
 let rejected = false;
 try {
-    Contests.parseCalendar({message: 'Not found'});
+    Contests.parseCalendar('<html>Not found</html>', 0, 1);
 } catch {
     rejected = true;
 }
@@ -147,27 +121,68 @@ equal('Broken download', rejected, true);
 
 const now = at('2026-12-23T12:40Z');
 const hourStart = at('2026-12-23T12:00Z');
-const forecast = {
-    time: now,
-    hours: Array.from({length: 24}, (_, i) => ({start: hourStart + i * HOUR})),
-    bands: ['160m', '80m', '40m', '20m', '15m', '10m'].map((id, b) => ({
-        id,
-        // 20 m by day, 80 m from 16 UTC on
-        hourly: Array.from({length: 24}, (_, i) => b === (i < 4 ? 3 : 1) ? 0.8 : 0.1),
-    })),
+// 20 m from 7 to 16 UTC, 80 m the rest of the day, 160 m only fair at night
+const scoreAt = (id, ms) => {
+    const day = new Date(ms).getUTCHours() >= 7 && new Date(ms).getUTCHours() < 16;
+    if (id === '160m')
+        return day ? 0.05 : 0.4;
+    return id === (day ? '20m' : '80m') ? 0.8 : 0.1;
 };
+const outlook = (from, to) => {
+    const first = Math.floor(from / HOUR) * HOUR;
+    const hours = Array.from({length: Math.ceil((to - first) / HOUR)}, (_, i) => first + i * HOUR);
+    return {
+        hours: hours.map(start => ({start, end: start + HOUR})),
+        bands: ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m']
+            .map(id => ({id, hourly: hours.map(h => scoreAt(id, h))})),
+    };
+};
+const forecast = {time: now, outlook, ...outlook(hourStart, hourStart + DAY)};
 const input = {now, until: now + 60 * DAY, station: polish, calendar, forecast};
 const agenda = Contests.buildAgenda(input);
 const cwt = agenda.filter(s => s.contest.id === 'cwt').slice(0, 3);
 equal('The calendar corrects the schedule', spans(cwt), [
     '2026-12-23T13:00Z 2026-12-23T14:00Z', '2026-12-23T19:00Z 2026-12-23T20:30Z', '2026-12-24T03:00Z 2026-12-24T04:00Z']);
+const longer = Contests.buildAgenda({...input,
+    calendar: parse([...events, event('OK1WC Memorial (MWC)', '20261228T163000Z', '20261228T172900Z')])});
+equal('The calendar has the last word as far as it goes', longer.filter(s => s.end <= at('2026-12-28T17:29Z')).map(s => s.contest.id), [
+    'awt', 'cwt', 'cwt', 'calendar-north american sprint cw', 'calendar-german telegraphy contest', 'calendar-cw day', 'mwc']);
+equal('The schedules go on from there', spans(longer.filter(s => s.contest.id === 'mwc').slice(1, 3)),
+    ['2026-12-28T19:00Z 2026-12-28T20:30Z', '2027-01-04T16:30Z 2027-01-04T17:29Z']);
+equal('Bands of the session', longer.filter(s => s.contest.id === 'mwc').slice(0, 2).map(s => s.bands), [['40', '80'], ['80']]);
+equal('Unknown bands', (({bandScores, plan, best}) => ({bandScores, plan, best}))(agenda.find(s => s.contest.id === 'calendar-north american sprint cw')),
+    {bandScores: [], plan: [], best: null});
 equal('Best band', cwt.map(s => s.best.id), ['20m', '80m', '80m']);
 equal('On the air', agenda.filter(s => s.live).map(s => s.contest.id), ['awt']);
 equal('Featured', Contests.featured(agenda, 2).map(s => s.contest.id), ['awt', 'cwt']);
 equal('Strip', Contests.sessionStrip(cwt[1], forecast).range, {from: 7, to: 9});
 equal('Strip of a session in progress', Contests.sessionStrip(agenda[0], forecast).range, {from: 0, to: 1});
-equal('Bigger contests', agenda.filter(s => s.big).map(s => s.contest.id), ['stew', 'yota', 'naqp', 'cq160', 'arrldx']);
-equal('No score after the outlook', agenda.find(s => s.contest.id === 'stew').best, null);
+equal('Bigger contests', agenda.filter(s => s.big).map(s => s.contest.id), ['calendar-cw day', 'stew', 'yota', 'naqp', 'cq160', 'arrldx']);
+equal('No score for small contests next week', agenda.filter(s => s.start > now + DAY && !s.big).every(s => s.best === null), true);
+
+/* Band plan */
+
+const plan = s => s.plan.map(p => `${p.id} ${iso(p.start)} ${iso(p.end)}`);
+const session = (start, end, bands) => ({start: at(start), end: at(end), bands});
+const planOf = s => plan({plan: Contests.bandPlan(Contests.bandHours(s, forecast))});
+equal('Plan of a short contest', plan(cwt[0]), ['20m 2026-12-23T13:00Z 2026-12-23T14:00Z']);
+equal('Plan of a contest next week', plan(agenda.find(s => s.contest.id === 'yota')),
+    ['20m 2026-12-28T10:00Z 2026-12-28T16:00Z', '80m 2026-12-28T16:00Z 2026-12-28T22:00Z']);
+equal('Only open hours', plan(agenda.find(s => s.contest.id === 'stew')), ['160m 2026-12-26T16:00Z 2026-12-27T07:00Z']);
+equal('First 24 hours of a long contest', planOf(session('2027-01-02T00:00Z', '2027-01-04T00:00Z', ['80', '20'])), [
+    '80m 2027-01-02T00:00Z 2027-01-02T07:00Z', '20m 2027-01-02T07:00Z 2027-01-02T16:00Z',
+    '80m 2027-01-02T16:00Z 2027-01-03T00:00Z']);
+equal('Starts now, not in the past', planOf(session('2026-12-23T10:00Z', '2026-12-23T13:30Z', ['20'])),
+    ['20m 2026-12-23T12:40Z 2026-12-23T13:30Z']);
+equal('No open band', planOf(session('2027-01-02T08:00Z', '2027-01-02T10:00Z', ['160', '10'])), []);
+equal('Best band when none is open', Contests.buildAgenda({...input, forecast: {...forecast, outlook: (from, to) => {
+    const o = outlook(from, to);
+    return {...o, bands: o.bands.map(b => ({...b, hourly: b.hourly.map(() => b.id === '40m' ? 0.2 : 0.1)}))};
+}}}).find(s => s.contest.id === 'cwt').best.id, '40m');
+equal('No change of band for a small gain', Contests.bandPlan({
+    hours: [0, 1, 2].map(i => ({start: i * HOUR, end: (i + 1) * HOUR})),
+    bands: [{id: '20m', hourly: [0.8, 0.7, 0.8]}, {id: '15m', hourly: [0.7, 0.8, 0.7]}],
+}).map(p => p.id), ['20m']);
 equal('Sorted', agenda.every((s, i) => i === 0 || agenda[i - 1].start <= s.start), true);
 
 const offline = Contests.buildAgenda({...input, calendar: null, forecast: null});
