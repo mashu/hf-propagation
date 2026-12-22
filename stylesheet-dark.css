@@ -740,8 +740,87 @@
 .hfp-contest-col-name { width: 216px; spacing: 7px; }
 .hfp-contest-col-time { width: 84px; }
 .hfp-contest-col-date { width: 118px; }
-.hfp-contest-col-best { width: 56px; }
-.hfp-contest-col-send { width: 226px; }
+.hfp-contest-col-best { width: 136px; spacing: 4px; }
+.hfp-contest-col-detail { width: 104px; }
+.hfp-contest-col-send { width: 118px; }
+
+.hfp-contest-plan {
+    spacing: 5px;
+}
+
+.hfp-contest-hours {
+    margin-right: 6px;
+}
+
+/* Tooltips */
+
+.hfp-tooltip {
+    width: 350px;
+    padding: 11px 14px 12px 14px;
+    border-radius: 12px;
+    spacing: 7px;
+    background-color: #2b2b30;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.hfp-tooltip-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.hfp-tooltip-text {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.hfp-tooltip-hint {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.hfp-tooltip-rows {
+    spacing: 1px;
+}
+
+.hfp-tooltip-row {
+    spacing: 8px;
+    padding: 3px 7px;
+    border-radius: 7px;
+}
+
+.hfp-tooltip-current {
+    background-color: rgba(255, 255, 255, 0.09);
+}
+
+.hfp-tooltip-current .hfp-tooltip-text {
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.hfp-tooltip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+}
+
+.hfp-tooltip-key {
+    width: 86px;
+    font-size: 11px;
+    font-weight: bold;
+    font-feature-settings: "tnum";
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.hfp-badge:focus,
+.hfp-gauge-box:focus,
+.hfp-tile:focus,
+.hfp-metric:focus,
+.hfp-spectrum:focus,
+.hfp-kv:focus {
+    box-shadow: inset 0 0 0 2px rgba(96, 165, 250, 0.7);
+}
 
 /* Footer */
 
