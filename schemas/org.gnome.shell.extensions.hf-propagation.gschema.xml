@@ -94,5 +94,56 @@
       <summary>Show the best band right now in the top bar</summary>
     </key>
 
+    <key name="show-contests" type="b">
+      <default>true</default>
+      <summary>Show CW contests in the dashboard</summary>
+      <description>Adds the contests page and downloads the WA7BNM contest calendar.</description>
+    </key>
+
+    <key name="station-callsign" type="s">
+      <default>''</default>
+      <summary>Callsign, used for contest exchanges</summary>
+    </key>
+
+    <key name="station-name" type="s">
+      <default>''</default>
+      <summary>Operator name sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-region" type="s">
+      <default>''</default>
+      <summary>State or province sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-country" type="s">
+      <default>''</default>
+      <summary>Country sent in contest exchanges, the callsign prefix if empty</summary>
+    </key>
+
+    <key name="station-cq-zone" type="s">
+      <default>''</default>
+      <summary>CQ zone sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-itu-zone" type="s">
+      <default>''</default>
+      <summary>ITU zone sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-age" type="s">
+      <default>''</default>
+      <summary>Operator age sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-licensed" type="s">
+      <default>''</default>
+      <summary>Two-digit year of the first licence sent in contest exchanges</summary>
+    </key>
+
+    <key name="station-power" type="s">
+      <default>''</default>
+      <summary>Transmitter power in watts sent in contest exchanges</summary>
+    </key>
+
   </schema>
 </schemalist>

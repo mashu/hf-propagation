@@ -621,6 +621,128 @@
     font-weight: bold;
 }
 
+/* Pages */
+
+.hfp-page {
+    width: 908px;
+    spacing: 12px;
+}
+
+.hfp-tabs {
+    spacing: 2px;
+    padding: 3px;
+    border-radius: 99px;
+    background-color: rgba(0, 0, 0, 0.063);
+}
+
+.hfp-tab {
+    font-size: 11.5px;
+    font-weight: bold;
+    padding: 4px 13px;
+    border-radius: 99px;
+    color: rgba(0, 0, 0, 0.54);
+}
+
+.hfp-tab:hover {
+    color: #16161a;
+}
+
+.hfp-tab:checked {
+    color: #16161a;
+    background-color: rgba(0, 0, 0, 0.135);
+}
+
+.hfp-tab:focus {
+    box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.7);
+}
+
+/* Contests */
+
+.hfp-contest-bar {
+    padding: 7px 14px;
+    border-radius: 12px;
+    background-color: rgba(37, 99, 235, 0.07);
+    border: 1px solid rgba(37, 99, 235, 0.16);
+}
+
+.hfp-contest-bar:hover {
+    background-color: rgba(37, 99, 235, 0.16);
+}
+
+.hfp-contest-bar:focus {
+    box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.7);
+}
+
+.hfp-contest-bar-box {
+    spacing: 12px;
+}
+
+.hfp-contest-state {
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.hfp-contest-cards {
+    spacing: 12px;
+}
+
+.hfp-contest-card {
+    width: 418px;
+    spacing: 7px;
+}
+
+.hfp-contest-names {
+    spacing: 8px;
+}
+
+.hfp-contest-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #16161a;
+}
+
+.hfp-contest-name {
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.495);
+}
+
+.hfp-contest-send {
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 4px 11px;
+    border-radius: 8px;
+    color: #16161a;
+    background-color: rgba(0, 0, 0, 0.063);
+}
+
+.hfp-contest-note {
+    font-size: 11.5px;
+    color: rgba(0, 0, 0, 0.612);
+}
+
+.hfp-contest-time {
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.63);
+    font-feature-settings: "tnum";
+}
+
+.hfp-contest-row-send {
+    font-family: monospace;
+    font-size: 12px;
+    color: #16161a;
+}
+
+.hfp-contest-unknown {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.hfp-contest-col-name { width: 216px; spacing: 7px; }
+.hfp-contest-col-time { width: 84px; }
+.hfp-contest-col-date { width: 118px; }
+.hfp-contest-col-best { width: 56px; }
+.hfp-contest-col-send { width: 226px; }
+
 /* Footer */
 
 .hfp-footer {

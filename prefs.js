@@ -67,6 +67,12 @@ function spinRow(settings, key, title, subtitle, lower, upper, step, digits) {
     return row;
 }
 
+function entryRow(settings, key, title) {
+    const row = new Adw.EntryRow({title});
+    settings.bind(key, row, 'text', Gio.SettingsBindFlags.DEFAULT);
+    return row;
+}
+
 function linkRow(title, subtitle, uri) {
     const row = new Adw.ActionRow({title, subtitle, activatable: true});
     row.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic'}));
@@ -191,6 +197,38 @@ export default class HFPropagationPreferences extends ExtensionPreferences {
             'Calibrate the local MUF with nearby ionosondes (KC2G / GIRO)'));
         data.add(switchRow(settings, 'use-utc', 'Show times in UTC', 'Otherwise local time is used'));
 
+        // ── Contests ─────────────────────────────────────────────────────
+        const contests = new Adw.PreferencesPage({
+            title: 'Contests',
+            icon_name: 'x-office-calendar-symbolic',
+        });
+        window.add(contests);
+
+        const contestView = new Adw.PreferencesGroup();
+        contests.add(contestView);
+        contestView.add(switchRow(settings, 'show-contests', 'Show CW contests',
+            'Contests page in the dashboard, with the bands that should be open for each contest'));
+
+        const exchange = new Adw.PreferencesGroup({
+            title: 'Contest Exchange',
+            description: 'Fills in what you send. Only stored on this computer. ' +
+                'The grid square comes from the station location.',
+        });
+        contests.add(exchange);
+        settings.bind('show-contests', exchange, 'sensitive', Gio.SettingsBindFlags.GET);
+        for (const [key, title] of [
+            ['callsign', 'Callsign'],
+            ['name', 'Name'],
+            ['region', 'State or province'],
+            ['country', 'Country (callsign prefix if empty)'],
+            ['cq-zone', 'CQ zone'],
+            ['itu-zone', 'ITU zone'],
+            ['power', 'Power in watts'],
+            ['age', 'Age'],
+            ['licensed', 'Year first licensed (two digits)'],
+        ])
+            exchange.add(entryRow(settings, `station-${key}`, title));
+
         // ── About ────────────────────────────────────────────────────────
         const about = new Adw.PreferencesPage({
             title: 'About',
@@ -212,6 +250,8 @@ export default class HFPropagationPreferences extends ExtensionPreferences {
         sources.add(linkRow('N0NBH / HamQSL', 'Solar indices and band group conditions', 'https://www.hamqsl.com/solar.html'));
         sources.add(linkRow('NOAA SWPC', 'Kp, X-ray flux and space weather scales', 'https://www.swpc.noaa.gov/'));
         sources.add(linkRow('KC2G', 'Real-time ionosonde MUF and foF2', 'https://prop.kc2g.com/'));
+        sources.add(linkRow('WA7BNM Contest Calendar', 'CW contests of the current week', 'https://www.contestcalendar.com/'));
+        sources.add(linkRow('CW Contest Radar', 'Contest schedules and exchanges, search by date and frequency', 'https://mashu.github.io/cw-contest-radar/'));
         sources.add(linkRow('Natural Earth', 'Coastlines for the world map (public domain)', 'https://www.naturalearthdata.com/'));
         sources.add(linkRow('Project page', this.metadata.url, this.metadata.url));
     }

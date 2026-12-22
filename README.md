@@ -4,9 +4,12 @@ A live HF propagation dashboard in your GNOME top bar, for radio amateurs.
 It brings together solar and geomagnetic indices, ionosonde measurements and a
 local propagation model. From that it shows **which bands are open now**, **how
 they will develop over the next 24 hours** and **when the best operating window
-on each band is**.
+on each band is**. A second page lists the **CW contests** of the day with the
+band to use and the exchange to send.
 
 ![Dark style](docs/screenshot-dark.png)
+
+![Contests page](docs/screenshot-contests.png)
 
 <details>
 <summary>Light style</summary>
@@ -26,6 +29,7 @@ on each band is**.
 | **Sun & grey line** | Dot-matrix world map with day/night, twilight shading, the grey line, the sub-solar point, your station and the ionosondes in use. Also sunrise, sunset, sun elevation and azimuth, and the next grey-line window with a countdown |
 | **Band outlook** | 160 m – 6 m: the condition now, a 24-hour heat strip with day/night bar, the **best time window** per band and the expected noise floor |
 | **N0NBH band groups** | N0NBH's day/night conditions and VHF phenomena (aurora, sporadic-E) for reference |
+| **Contests** | The CW contest on the air now and the next one: what to send, what to call, the condition of each contest band and a link to the rules. Below that every contest of the next 24 hours with its best band, and the bigger contests coming up. A one-line summary is shown on the propagation page |
 
 ## How conditions are calculated
 
@@ -51,6 +55,26 @@ highest-scoring contiguous block of hours in the next 24 hours.
 It is a forecast tool, not a ray tracer. Use it to decide *when* and *where* to
 listen, then trust your receiver.
 
+## Contests
+
+The contests come from two places:
+
+* A built-in list of 23 CW contests, from the weekly CWT, SST, MST and AWT to
+  CQ WW, with their schedule and exchange. It works without a connection.
+* The [WA7BNM Contest Calendar](https://www.contestcalendar.com/) for the
+  current week, through the daily file of
+  [CW Contest Radar](https://github.com/mashu/cw-contest-radar). It adds the
+  contests that are not in the list and corrects the times of those that are.
+
+The best band of a contest is the band with the highest score in the band
+outlook during the hours of the contest, among the bands the contest uses.
+
+The exchange is filled in from **Settings → Contests**. Values that are still
+missing are shown in brackets, such as `599 [CQ ZONE]`. For contests outside the
+built-in list the exchange is only filled in when the calendar describes it
+clearly. Otherwise the page says "see rules". Always check the rules before a
+contest: sponsors change dates and exchanges.
+
 ## Installation
 
 Requires GNOME Shell 46 – 51 (tested on 46, 50 and 51).
@@ -61,9 +85,14 @@ cd hf-propagation
 ./install.sh
 ```
 
-On Wayland, GNOME Shell only discovers new extensions at login. Log out and
-back in, then enable it with `gnome-extensions enable hf-propagation@mashu.github.io`
-or the Extensions app.
+This is a GNOME Shell extension, not an application, so there is nothing to
+launch: it appears as an antenna icon in the top bar. GNOME Shell only discovers
+new extensions at login, so after the first install **log out and back in**. The
+extension then starts by itself.
+
+If the icon is missing, run `./install.sh --status` to see why. You can also
+switch the extension on in the Extensions app or with
+`gnome-extensions enable hf-propagation@mashu.github.io`.
 
 To build a zip for `gnome-extensions install` run `./install.sh --pack`. To
 remove the extension run `./install.sh --uninstall`.
@@ -87,6 +116,8 @@ Open the settings from the gear button in the dashboard, or with
 * **Noise environment:** quiet rural, rural, residential or city.
 * **Top bar:** position and which values to show.
 * **Data:** refresh interval, ionosonde calibration and UTC/local time.
+* **Contests:** show or hide the contests, and the callsign, name, zones and
+  other values used in exchanges. They are only stored on your computer.
 
 ## Data sources
 
@@ -95,17 +126,20 @@ Open the settings from the gear button in the dashboard, or with
 * [NOAA SWPC](https://www.swpc.noaa.gov/): Kp (now, history and forecast),
   GOES X-ray flux and the space weather scales
 * [KC2G](https://prop.kc2g.com/): real-time ionosonde MUF and foF2
+* [WA7BNM Contest Calendar](https://www.contestcalendar.com/): this week's
+  contests, through [CW Contest Radar](https://github.com/mashu/cw-contest-radar)
 * [Natural Earth](https://www.naturalearthdata.com/): coastlines for the
   world map (public domain)
 
-Data is refreshed every 15 minutes by default. The last good data is cached so
+Data is refreshed every 15 minutes by default, the contest calendar every
+6 hours. The last good data is cached so
 the dashboard is filled straight away after login.
 
 ## Troubleshooting
 
 ```bash
 ./install.sh --status                                      # what GNOME Shell has loaded
-gnome-extensions info hf-propagation@mashu.github.io      # State should be ACTIVE, Version 2.0 (2)
+gnome-extensions info hf-propagation@mashu.github.io      # State should be ACTIVE, Version 2.1 (3)
 journalctl -f -o cat /usr/bin/gnome-shell | grep 'HF Propagation'
 ```
 
@@ -116,6 +150,25 @@ journalctl -f -o cat /usr/bin/gnome-shell | grep 'HF Propagation'
   During distribution upgrades these can differ (e.g. session 51 with shell 50).
 * **Nothing changes after updating:** log out and back in, because GNOME Shell
   caches loaded extension code.
+
+## Development
+
+The contest schedule and calendar code has tests that run outside GNOME Shell:
+
+```bash
+gjs -m tests/contests.js
+```
+
+The contests are listed in `lib/contestdata.js`.
+
+## Changes in 2.1
+
+* New contests page, ported from
+  [CW Contest Radar](https://github.com/mashu/cw-contest-radar) and combined
+  with the band outlook.
+* `install.sh` makes the extension start at the next login after a first
+  install. Before, it stayed off until it was enabled by hand.
+* Fixed unreadable text after switching from the dark to the light style.
 
 ## Changes in 2.0
 
