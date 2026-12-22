@@ -16,7 +16,8 @@ SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXT_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions"
 DEST="$EXT_ROOT/$UUID"
 
-FILES=(extension.js prefs.js metadata.json stylesheet.css stylesheet-light.css)
+# GNOME Shell only reloads -dark and -light stylesheets when the style changes
+FILES=(extension.js prefs.js metadata.json stylesheet-dark.css stylesheet-light.css)
 DIRS=(lib icons schemas)
 
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
