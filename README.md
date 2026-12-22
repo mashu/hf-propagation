@@ -61,9 +61,14 @@ cd hf-propagation
 ./install.sh
 ```
 
-On Wayland, GNOME Shell only discovers new extensions at login. Log out and
-back in, then enable it with `gnome-extensions enable hf-propagation@mashu.github.io`
-or the Extensions app.
+This is a GNOME Shell extension, not an application, so there is nothing to
+launch: it appears as an antenna icon in the top bar. GNOME Shell only discovers
+new extensions at login, so after the first install **log out and back in**. The
+extension then starts by itself.
+
+If the icon is missing, run `./install.sh --status` to see why. You can also
+switch the extension on in the Extensions app or with
+`gnome-extensions enable hf-propagation@mashu.github.io`.
 
 To build a zip for `gnome-extensions install` run `./install.sh --pack`. To
 remove the extension run `./install.sh --uninstall`.

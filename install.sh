@@ -51,9 +51,35 @@ pack() {
     info "Install it with: gnome-extensions install --force $UUID.shell-extension.zip"
 }
 
+# Add or remove this extension in one of GNOME Shell's extension lists
+# (enabled-extensions or disabled-extensions), leaving other entries alone.
+list_has()    { [[ "$(gsettings get org.gnome.shell "$1")" == *"'$UUID'"* ]]; }
+list_add()    {
+    local list
+    list_has "$1" && return
+    list="$(gsettings get org.gnome.shell "$1")"
+    [[ "$list" == *"'"* ]] && list="${list%]}, '$UUID']" || list="['$UUID']"
+    gsettings set org.gnome.shell "$1" "$list"
+}
+list_remove() {
+    local list
+    list_has "$1" || return 0
+    list="$(gsettings get org.gnome.shell "$1" | sed "s/'$UUID', //; s/, '$UUID'//; s/'$UUID'//")"
+    gsettings set org.gnome.shell "$1" "$list"
+}
+
+# On a first install the running GNOME Shell does not know the extension yet, so
+# "gnome-extensions enable" fails. Record the choice in GNOME Shell's settings
+# instead: it is then enabled at the next login without another command.
+enable_at_login() {
+    command -v gsettings >/dev/null || return 1
+    list_remove disabled-extensions && list_add enabled-extensions && list_has enabled-extensions
+}
+
 uninstall() {
     bold "Removing $UUID"
     gnome-extensions disable "$UUID" 2>/dev/null || true
+    list_remove enabled-extensions 2>/dev/null || true
     rm -rf "$DEST"
     ok "Removed $DEST"
 }
@@ -85,7 +111,11 @@ install() {
     if gnome-extensions enable "$UUID" 2>/dev/null; then
         ok "Extension enabled"
     else
-        warn "GNOME Shell has not seen the extension yet"
+        if enable_at_login; then
+            ok "Extension will be enabled at your next login"
+        else
+            warn "Could not enable the extension"
+        fi
     fi
 
     echo
@@ -125,9 +155,18 @@ status() {
         loaded_num="${loaded//[^0-9]/}"
     fi
 
+    if [[ "$(gsettings get org.gnome.shell disable-user-extensions 2>/dev/null)" == true ]]; then
+        warn "All user extensions are switched off in GNOME Shell; allow them with:"
+        info "gsettings set org.gnome.shell disable-user-extensions false"
+    fi
+
     if [[ -z "$state" ]]; then
         warn "GNOME Shell has not discovered the extension yet"
-        info "Log out and back in, then run:  gnome-extensions enable $UUID"
+        if list_has enabled-extensions 2>/dev/null; then
+            info "Log out and back in: it starts automatically at the next login"
+        else
+            info "Log out and back in, then run:  gnome-extensions enable $UUID"
+        fi
         return
     fi
 
